@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.json
+!.gitignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Exports
+trades_*.json
+test-trades.json

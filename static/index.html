@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Polymarket Trade Exporter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18"/><path d="M7 16l4-8 4 5 5-9"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Trade Exporter</h1>
+            <p>Polymarket cüzdan analizi</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Filtreler</h2>
+        </div>
+
+        <div class="panel-body">
+          <div class="field">
+            <label class="field-label" for="wallet">Cüzdan Adresi</label>
+            <input type="text" id="wallet" class="input input-mono" placeholder="0x..." autocomplete="off" spellcheck="false" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Zaman Aralığı</span>
+            <div id="presetGrid" class="chip-grid"></div>
+            <div id="customRange" class="custom-range hidden">
+              <label class="field-label-sm" for="hoursAgo">Saat öncesinden şimdiye</label>
+              <input type="number" id="hoursAgo" class="input" step="0.5" min="0.1" value="5.5" />
+              <p class="field-hint">Örn: 5.5 = son 5 saat 30 dakika</p>
+            </div>
+            <div id="timePreview" class="time-preview"></div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="marketSlug">Market Slug <span class="muted">(opsiyonel)</span></label>
+              <input type="text" id="marketSlug" class="input" placeholder="btc-updown-5m-..." />
+            </div>
+            <div class="field field-side">
+              <label class="field-label" for="side">Yön</label>
+              <select id="side" class="input">
+                <option value="">Tümü</option>
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="fetchBtn" class="btn btn-primary btn-desktop">
+            Trade'leri Getir
+          </button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div id="errorBox" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="emptyState" class="panel panel-empty">
+          <div class="empty-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <h2>Trade geçmişinizi analiz edin</h2>
+          <p>Cüzdan adresini girin, filtreleri seçin ve trade geçmişini JSON olarak indirin.</p>
+        </div>
+
+        <div id="results" class="panel hidden">
+          <div class="panel-head panel-head-row">
+            <div>
+              <h2 class="panel-title">Sonuçlar</h2>
+              <p id="resultCount" class="panel-subtitle"></p>
+            </div>
+            <button type="button" id="downloadBtn" class="btn btn-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3v12m0 0l4-4m-4 4L8 11"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+              <span id="downloadBtnText">Tümünü İndir</span>
+            </button>
+          </div>
+
+          <div class="panel-body">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">BUY</span>
+                <span id="statBuys" class="stat-value">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">SELL</span>
+                <span id="statSells" class="stat-value">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Hacim</span>
+                <span id="statVolume" class="stat-value">$0</span>
+              </div>
+              <div class="stat-card stat-card-pnl">
+                <span class="stat-label">PnL</span>
+                <span id="statPnl" class="stat-value">$0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Market</span>
+                <span id="statMarkets" class="stat-value">0</span>
+              </div>
+            </div>
+
+            <div id="slugListSection" class="hidden">
+              <div class="section-head">
+                <h3 class="section-title">Marketler</h3>
+                <span id="slugCount" class="section-badge">0</span>
+              </div>
+              <div id="slugList" class="slug-list"></div>
+            </div>
+
+            <div id="tradeTableSection" class="hidden">
+              <div class="section-head">
+                <h3 class="section-title">Trade Detayı</h3>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Zaman</th>
+                      <th>Market</th>
+                      <th>Yön</th>
+                      <th>Outcome</th>
+                      <th>Fiyat</th>
+                      <th>Boyut</th>
+                      <th>USDC</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tradeTable"></tbody>
+                </table>
+              </div>
+              <p id="tableNote" class="table-note hidden"></p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="mobile-bar">
+      <button type="button" id="fetchBtnMobile" class="btn btn-primary btn-block">
+        Trade'leri Getir
+      </button>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
